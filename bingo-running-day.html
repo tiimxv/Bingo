@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>World Running Day Bingo</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #F0F7F2; min-height: 100vh; display: flex; align-items: flex-start; justify-content: center; padding: 16px; }
+  .app { width: 100%; max-width: 400px; padding-bottom: 32px; }
+  .header { background: #1A4731; border-radius: 20px; padding: 20px 16px 16px; text-align: center; margin-bottom: 14px; }
+  .header-logo { font-size: 28px; margin-bottom: 6px; }
+  .header-title { color: #fff; font-size: 20px; font-weight: 700; margin-bottom: 2px; }
+  .header-sub { color: #7DAF8E; font-size: 13px; }
+  .header-date { color: #F5A623; font-size: 12px; margin-top: 8px; font-weight: 600; }
+  .progress-bar { background: #2D7A4F; border-radius: 6px; height: 6px; margin-top: 12px; overflow: hidden; }
+  .progress-fill { background: #F5A623; height: 100%; border-radius: 6px; transition: width 0.4s; }
+  .progress-label { color: #AECFBA; font-size: 11px; text-align: left; margin-top: 4px; direction: ltr; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+  .cell { background: #fff; border: 1.5px solid #C8E0D0; border-radius: 16px; padding: 12px 8px 10px; text-align: center; cursor: pointer; transition: all 0.15s; min-height: 100px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; user-select: none; -webkit-tap-highlight-color: transparent; }
+  .cell:active { transform: scale(0.95); }
+  .cell.done { background: #1A4731; border-color: #1A4731; }
+  .cell.free { background: #F5A623; border-color: #F5A623; cursor: default; }
+  .cell.win-line { background: #2D7A4F; border-color: #4CAF7D; animation: pulse 0.6s ease; }
+  @keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.04)} }
+  .cell-emoji { font-size: 26px; line-height: 1; }
+  .cell-ar { font-size: 10.5px; color: #27500A; line-height: 1.4; }
+  .cell.done .cell-ar { color: #9FE1CB; }
+  .cell.free .cell-ar { color: #1A4731; font-weight: 700; font-size: 12px; }
+  .cell.win-line .cell-ar { color: #fff; }
+  .check { width: 20px; height: 20px; background: #4CAF7D; border-radius: 50%; display: none; align-items: center; justify-content: center; margin: 0 auto 2px; font-size: 12px; color: #fff; }
+  .cell.done .check { display: flex; }
+  .win-banner { background: #1A4731; border: 2px solid #F5A623; border-radius: 18px; padding: 20px 16px; text-align: center; margin-bottom: 14px; display: none; }
+  .win-banner.show { display: block; animation: fadeIn 0.4s ease; }
+  @keyframes fadeIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+  .win-emoji { font-size: 40px; margin-bottom: 8px; }
+  .win-title { color: #F5A623; font-size: 20px; font-weight: 700; margin-bottom: 4px; }
+  .win-sub { color: #AECFBA; font-size: 13px; margin-bottom: 14px; line-height: 1.5; }
+  .shot-btn { background: #F5A623; border: none; border-radius: 12px; padding: 14px; color: #1A4731; font-size: 15px; font-weight: 700; cursor: pointer; width: 100%; margin-bottom: 8px; }
+  .shot-btn:active { transform: scale(0.97); }
+  .reset-btn { background: transparent; border: 1.5px solid #4CAF7D; border-radius: 12px; padding: 10px; color: #4CAF7D; font-size: 13px; font-weight: 600; cursor: pointer; width: 100%; }
+  .reset-btn:active { transform: scale(0.97); }
+  .tip { font-size: 11.5px; color: #7A9A82; text-align: center; margin-top: 10px; line-height: 1.5; }
+  .how-card { background: #fff; border: 1px solid #C8E0D0; border-radius: 16px; padding: 16px; margin-bottom: 14px; }
+  .how-title { color: #1A4731; font-size: 14px; font-weight: 700; margin-bottom: 10px; text-align: center; }
+  .how-step { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 8px; }
+  .how-num { background: #1A4731; color: #fff; border-radius: 50%; width: 22px; height: 22px; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px; }
+  .how-text { font-size: 12.5px; color: #3D5A46; line-height: 1.5; }
+  .capture-screen { display: none; background: #1A4731; border-radius: 20px; padding: 28px 20px; text-align: center; margin-bottom: 14px; }
+  .capture-screen.show { display: block; animation: fadeIn 0.3s ease; }
+  .cap-emoji { font-size: 48px; margin-bottom: 12px; }
+  .cap-title { color: #F5A623; font-size: 18px; font-weight: 700; margin-bottom: 6px; }
+  .cap-sub { color: #AECFBA; font-size: 13px; margin-bottom: 16px; line-height: 1.6; }
+  .cap-how { background: #2D7A4F; border-radius: 12px; padding: 12px; margin-bottom: 16px; }
+  .cap-how-title { color: #4CAF7D; font-size: 12px; font-weight: 600; margin-bottom: 6px; }
+  .cap-how-item { color: #AECFBA; font-size: 12px; margin-bottom: 4px; direction: ltr; text-align: left; }
+  .back-btn { background: transparent; border: 1.5px solid #4CAF7D; border-radius: 12px; padding: 10px; color: #4CAF7D; font-size: 13px; font-weight: 600; cursor: pointer; width: 100%; }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="header">
+    <div class="header-logo">🏃</div>
+    <div class="header-title">World Running Day</div>
+    <div class="header-sub">فعالية البينقو الداخلية</div>
+    <div class="header-date">📅 4 يونيو</div>
+    <div class="progress-bar"><div class="progress-fill" id="pFill" style="width:11%"></div></div>
+    <div class="progress-label" id="pLabel">1 / 9 مهام مكتملة</div>
+  </div>
+
+  <div class="how-card">
+    <div class="how-title">🎯 كيف تلعب؟</div>
+    <div class="how-step">
+      <div class="how-num">١</div>
+      <div class="how-text">اضغط على أي خانة لما تكمل المهمة — وتشطب تلقائياً</div>
+    </div>
+    <div class="how-step">
+      <div class="how-num">٢</div>
+      <div class="how-text">اجمع خط كامل أفقي أو عمودي أو قطري</div>
+    </div>
+    <div class="how-step">
+      <div class="how-num">٣</div>
+      <div class="how-text">صوّر شاشتك وارسل الصورة للمسؤول وتفوز! 🏆</div>
+    </div>
+  </div>
+
+  <div class="grid" id="bingoGrid"></div>
+
+  <div class="win-banner" id="winBanner">
+    <div class="win-emoji">🎉</div>
+    <div class="win-title">BINGO! أنت الفائز</div>
+    <div class="win-sub">صوّر شاشتك وارسل الصورة للمسؤول عن الفعالية للمطالبة بجائزتك</div>
+    <button class="shot-btn" onclick="showCapture()">📸 اضغط هنا ثم صوّر الشاشة</button>
+    <button class="reset-btn" onclick="resetBoard()">↺ العب مجدداً</button>
+  </div>
+
+  <div class="capture-screen" id="captureScreen">
+    <div class="cap-emoji">📸</div>
+    <div class="cap-title">جاهز للتصوير!</div>
+    <div class="cap-sub">صوّر هذه الشاشة الآن وارسل الصورة للمسؤول</div>
+    <div class="cap-how">
+      <div class="cap-how-title">كيف تصور شاشتك؟</div>
+      <div class="cap-how-item">📱 iPhone: زر الجانب + رفع الصوت معاً</div>
+      <div class="cap-how-item">🤖 Android: زر الطاقة + خفض الصوت معاً</div>
+    </div>
+    <button class="back-btn" onclick="hideCapture()">رجوع للبطاقة</button>
+  </div>
+
+  <div class="tip">الخانة الوسطى FREE للجميع تلقائياً ⭐</div>
+</div>
+
+<script>
+const cells = [
+  { emoji: "🚶", ar: "مشيت ١٠٠٠٠ خطوة اليوم" },
+  { emoji: "💧", ar: "شربت ٨ أكواب ماء" },
+  { emoji: "🏃", ar: "ركضت أو مشيت بسرعة ١٥ دقيقة" },
+  { emoji: "🧘", ar: "سويت تمارين إطالة" },
+  { emoji: "⭐", ar: "FREE\nمبروك تلقائياً!", free: true },
+  { emoji: "🥗", ar: "أكلت وجبة صحية" },
+  { emoji: "🪜", ar: "صعدت السلم بدل المصعد" },
+  { emoji: "🤝", ar: "شجعت زميل على المشاركة" },
+  { emoji: "☀️", ar: "قضيت ١٠ دقائق في الهواء الطلق" },
+];
+
+const state = new Array(9).fill(false);
+state[4] = true;
+const lines = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+
+function getWinLine() {
+  for (const l of lines) if (l.every(i => state[i])) return l;
+  return null;
+}
+
+function build() {
+  const grid = document.getElementById('bingoGrid');
+  grid.innerHTML = '';
+  const wl = getWinLine() || [];
+  cells.forEach((c, i) => {
+    const d = document.createElement('div');
+    let cls = 'cell';
+    if (c.free) cls += ' free';
+    else if (state[i] && wl.includes(i)) cls += ' win-line';
+    else if (state[i]) cls += ' done';
+    d.className = cls;
+    d.innerHTML = `
+      <div class="check">✓</div>
+      <div class="cell-emoji">${c.emoji}</div>
+      <div class="cell-ar">${c.ar.replace('\n','<br>')}</div>
+    `;
+    if (!c.free) d.addEventListener('click', () => { state[i] = !state[i]; build(); });
+    grid.appendChild(d);
+  });
+  const done = state.filter(Boolean).length;
+  document.getElementById('pFill').style.width = Math.round((done/9)*100) + '%';
+  document.getElementById('pLabel').textContent = done + ' / 9 مهام مكتملة';
+  const won = !!getWinLine();
+  document.getElementById('winBanner').className = 'win-banner' + (won ? ' show' : '');
+  if (!won) document.getElementById('captureScreen').className = 'capture-screen';
+}
+
+function resetBoard() { state.fill(false); state[4] = true; build(); }
+function showCapture() { document.getElementById('captureScreen').className = 'capture-screen show'; }
+function hideCapture() { document.getElementById('captureScreen').className = 'capture-screen'; }
+
+build();
+</script>
+</body>
+</html>
